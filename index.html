@@ -1,0 +1,333 @@
+
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Year 2 Science Quiz!</title>
+    <!-- Use a fun, simple font and rounded corners for a kid-friendly feel -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Include Tone.js for the sound effects -->
+    <script src="https://unpkg.com/tone@14.7.58/build/Tone.js"></script>
+    <style>
+        /* Custom CSS to make the quiz look great on all devices */
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f0f9ff; /* Light blue background */
+        }
+        .container {
+            max-width: 600px;
+            margin: 2rem auto;
+            padding: 2rem;
+            background-color: #fff;
+            border-radius: 20px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+            border: 4px solid #38bdf8; /* Blue border */
+        }
+        h1 {
+            color: #1e40af; /* Dark blue title */
+            font-weight: 700;
+            text-align: center;
+        }
+        .intro-container {
+            text-align: center;
+            padding: 2rem;
+        }
+        #intro-text {
+            color: #4a5568;
+            font-size: 1.25rem;
+            font-weight: 500;
+            margin-bottom: 1.5rem;
+        }
+        #question-text {
+            color: #334155; /* Grayish-blue for question text */
+            font-size: 1.25rem;
+            font-weight: 500;
+            text-align: center;
+            margin-bottom: 1.5rem;
+        }
+        .option-button {
+            width: 100%;
+            padding: 1rem;
+            margin-bottom: 0.75rem;
+            background-color: #e0f2fe; /* Light blue option buttons */
+            color: #0c4a6e; /* Darker blue text */
+            border: 2px solid #90cdf4;
+            border-radius: 12px;
+            transition: all 0.2s ease;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .option-button:hover:not([disabled]) {
+            background-color: #bae6fd;
+            transform: translateY(-2px);
+        }
+        .option-button.correct {
+            background-color: #d1fae5; /* Light green for correct */
+            color: #065f46;
+            border-color: #34d399;
+        }
+        .option-button.incorrect {
+            background-color: #fee2e2; /* Light red for incorrect */
+            color: #991b1b;
+            border-color: #fca5a5;
+        }
+        #feedback-message {
+            text-align: center;
+            font-weight: 700;
+            margin-top: 1rem;
+            min-height: 2rem;
+        }
+        #next-button {
+            width: 100%;
+            padding: 1rem;
+            margin-top: 1.5rem;
+            background-color: #34d399; /* Green next button */
+            color: #fff;
+            font-weight: 700;
+            border-radius: 12px;
+            transition: background-color 0.2s;
+            cursor: pointer;
+        }
+        #next-button:disabled {
+            background-color: #a7f3d0;
+            cursor: not-allowed;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 min-h-screen flex items-center justify-center p-4">
+
+    <div class="container">
+        <h1 class="text-3xl sm:text-4xl font-extrabold mb-8">CSB - Year 2 Science Quiz! 🚀</h1>
+        
+        <div id="intro-container">
+            <p id="intro-text">You will need: a whiteboard and a partner</p>
+            <button id="start-button" class="option-button bg-blue-500 text-white hover:bg-blue-600">Start Quiz</button>
+        </div>
+
+        <div id="quiz-container" class="hidden">
+            <div id="question-text" class="text-lg sm:text-xl"></div>
+            <div id="options-container" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <!-- Option buttons will be added here by JavaScript -->
+            </div>
+            
+            <div id="feedback-message" class="text-md sm:text-lg"></div>
+            
+            <button id="next-button" class="hidden">Next Question</button>
+        </div>
+    </div>
+
+    <script>
+        // Define the quiz questions in an array of objects
+        const questions = [
+            {
+                question: "What do plants need to grow?",
+                options: ["Sweets and soda", "Sunlight and water", "Toys and games", "Lots of television"],
+                answer: "Sunlight and water"
+            },
+            {
+                question: "Which of these is a mammal?",
+                options: ["A fish", "A dog", "A frog", "A snake"],
+                answer: "A dog"
+            },
+            {
+                question: "Where do fish live?",
+                options: ["On the grass", "In a tree", "In water", "Under the ground"],
+                answer: "In water"
+            },
+            {
+                question: "What gas do humans breathe in?",
+                options: ["Carbon Dioxide", "Oxygen", "Helium", "Nitrogen"],
+                answer: "Oxygen"
+            },
+            {
+                question: "What is a baby frog called?",
+                options: ["A puppy", "A tadpole", "A chick", "A kitten"],
+                answer: "A tadpole"
+            },
+            {
+                question: "Which part of a plant grows in the ground?",
+                options: ["The stem", "The leaves", "The roots", "The flower"],
+                answer: "The roots"
+            },
+            {
+                question: "What is the largest animal on Earth?",
+                options: ["An elephant", "A shark", "A blue whale", "A giraffe"],
+                answer: "A blue whale"
+            },
+            {
+                question: "What do bees collect from flowers?",
+                options: ["Pollen and nectar", "Honey", "Water", "Pebbles"],
+                answer: "Pollen and nectar"
+            },
+            {
+                question: "What part of the body helps you see?",
+                options: ["Nose", "Ears", "Mouth", "Eyes"],
+                answer: "Eyes"
+            },
+            {
+                question: "Which of these is a reptile?",
+                options: ["A rabbit", "A bird", "A tortoise", "A fish"],
+                answer: "A tortoise"
+            }
+        ];
+
+        // Get HTML elements
+        const introContainer = document.getElementById('intro-container');
+        const startButton = document.getElementById('start-button');
+        const quizContainer = document.getElementById('quiz-container');
+        const questionText = document.getElementById('question-text');
+        const optionsContainer = document.getElementById('options-container');
+        const feedbackMessage = document.getElementById('feedback-message');
+        const nextButton = document.getElementById('next-button');
+
+        // State variables
+        let currentQuestionIndex = 0;
+        let score = 0;
+
+        // Initialize Tone.js for sound effects
+        const synth = new Tone.PolySynth(Tone.Synth).toDestination();
+        const happyNotes = ["C5", "E5", "G5"];
+        const sadNotes = ["C4", "A3", "F3"];
+        let themeSequence;
+
+        // Function to play the theme tune
+        function playThemeTune() {
+            // Define the notes and timing for the theme tune
+            const melody = ["C4", "E4", "G4", "A4", "G4", "E4", "C4"];
+            let noteIndex = 0;
+
+            // Use a Tone.Sequence to schedule the notes. This is more precise than a simple loop.
+            themeSequence = new Tone.Sequence((time, note) => {
+                synth.triggerAttackRelease(note, "8n", time);
+            }, melody).start(0);
+
+            // Loop the sequence
+            themeSequence.loop = true;
+            themeSequence.loopEnd = "2s";
+            
+            // Start the Tone transport
+            Tone.Transport.start();
+        }
+
+        // Function to display the current question and options
+        function showQuestion() {
+            // Stop the theme tune when the quiz starts
+            if (themeSequence) {
+                themeSequence.stop();
+                Tone.Transport.stop();
+            }
+
+            // Get the current question object from the array
+            const currentQuestion = questions[currentQuestionIndex];
+            
+            // Update the question text on the page
+            questionText.textContent = `Question ${currentQuestionIndex + 1}: ${currentQuestion.question}`;
+            
+            // Clear any old options
+            optionsContainer.innerHTML = '';
+            
+            // Hide the next button and clear feedback
+            nextButton.style.display = 'none';
+            feedbackMessage.textContent = '';
+
+            // Create and display a button for each option
+            currentQuestion.options.forEach(option => {
+                const button = document.createElement('button');
+                button.textContent = option;
+                button.classList.add('option-button');
+                
+                // Add an event listener to check the answer when the button is clicked
+                button.addEventListener('click', () => checkAnswer(option, button));
+                
+                optionsContainer.appendChild(button);
+            });
+        }
+
+        // Function to check if the selected answer is correct
+        async function checkAnswer(selectedOption, clickedButton) {
+            // Start the audio context with a user gesture, which is a modern browser requirement.
+            await Tone.start();
+
+            // Get the correct answer for the current question
+            const currentQuestion = questions[currentQuestionIndex];
+            const isCorrect = selectedOption === currentQuestion.answer;
+            
+            // Provide visual and text feedback
+            if (isCorrect) {
+                feedbackMessage.textContent = "That's right! Great job! 🎉";
+                clickedButton.classList.add('correct');
+                score++; // Increase the score
+                
+                // Play a happy, cheering arpeggio
+                const now = Tone.now();
+                happyNotes.forEach((note, index) => {
+                    synth.triggerAttackRelease(note, "8n", now + index * 0.1);
+                });
+                
+            } else {
+                feedbackMessage.textContent = "Oops, that's not quite right. Try again next time!";
+                clickedButton.classList.add('incorrect');
+                
+                // Play a sad, descending arpeggio
+                const now = Tone.now();
+                sadNotes.forEach((note, index) => {
+                    synth.triggerAttackRelease(note, "8n", now + index * 0.1);
+                });
+
+                // Also highlight the correct answer
+                const allButtons = optionsContainer.querySelectorAll('.option-button');
+                allButtons.forEach(btn => {
+                    if (btn.textContent === currentQuestion.answer) {
+                        btn.classList.add('correct');
+                    }
+                });
+            }
+
+            // Disable all option buttons after one has been clicked
+            optionsContainer.querySelectorAll('.option-button').forEach(button => {
+                button.disabled = true;
+            });
+            
+            // Show the next button
+            nextButton.textContent = 'Next Question';
+            nextButton.style.display = 'block';
+        }
+
+        // Function to move to the next question or end the quiz
+        function nextQuestion() {
+            currentQuestionIndex++;
+            if (currentQuestionIndex < questions.length) {
+                // If there are more questions, show the next one
+                showQuestion();
+            } else {
+                // End of the quiz, display the final score
+                showResults();
+            }
+        }
+
+        // Function to show the final results
+        function showResults() {
+            questionText.textContent = `Quiz Complete! You got ${score} out of ${questions.length} questions correct!`;
+            optionsContainer.innerHTML = ''; // Hide the options
+            feedbackMessage.innerHTML = ''; // Clear feedback
+            nextButton.style.display = 'none';
+        }
+
+        // Add event listener to the "Next Question" button
+        nextButton.addEventListener('click', nextQuestion);
+        
+        // Add event listener for the start button
+        startButton.addEventListener('click', async () => {
+            // The browser requires a user gesture to start the audio context
+            await Tone.start();
+            introContainer.classList.add('hidden');
+            quizContainer.classList.remove('hidden');
+            showQuestion();
+        });
+
+        // Play the theme tune on initial page load (requires a user gesture)
+        // Since we can't auto-play, we'll start it when the user clicks the button.
+    </script>
+</body>
+</html>
